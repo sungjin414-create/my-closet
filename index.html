@@ -57,38 +57,7 @@
 
     <!-- 2. 코디 스튜디오 뷰 -->
     <section id="view-studio" class="hidden space-y-4">
-      <div class="bg-white p-3.5 rounded-2xl border border-neutral-200 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold">착장 조합</h2>
-          <div class="flex gap-1.5">
-            <select id="tpoSelect" class="px-2 py-1 text-xs border rounded-lg bg-neutral-50">
-              <option value="work">출근·단정</option>
-              <option value="event">행사·상담</option>
-              <option value="weekend">주말·산책</option>
-            </select>
-            <button onclick="recommendOutfit()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-neutral-900 text-white">추천</button>
-            <button onclick="generateWeeklyWorkLooks()" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-700 text-white active:scale-95 transition">5일 출근룩</button>
-          </div>
-        </div>
-        <div id="slotList" class="space-y-2"></div>
-        <div class="flex gap-2 pt-1">
-          <input id="lookNameInput" placeholder="룩북 이름 (예: 한파 출근룩)" class="flex-1 px-3 py-2 text-xs border rounded-xl bg-neutral-50" />
-          <button onclick="saveLook()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-700 text-white shrink-0">룩북 저장</button>
-        </div>
-      </div>
-
-      <!-- 5일 출근룩 결과 영역 -->
-      <div id="weeklySection" class="hidden bg-white p-3.5 rounded-2xl border border-neutral-200 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold">이번 주 5일 출근룩</h2>
-            <p class="text-[11px] text-neutral-500">겹침 최소화 · 덜 쓴 옷부터 자동 배정</p>
-          </div>
-          <button onclick="generateWeeklyWorkLooks()" class="px-2.5 py-1 text-xs rounded-lg border bg-neutral-50">다시 뽑기</button>
-        </div>
-        <div id="weeklyGrid" class="space-y-2.5"></div>
-      </div>
-
+      <!-- (1) 코디 보드 (상단 이동) -->
       <div class="bg-white p-3.5 rounded-2xl border border-neutral-200 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-bold">코디 보드</h2>
@@ -103,6 +72,40 @@
           <canvas id="boardCanvas" width="900" height="1200" class="w-full h-full object-contain"></canvas>
         </div>
         <p id="boardStatus" class="text-[11px] text-neutral-500 text-center">조합을 고른 뒤 사진 보드 또는 AI 보드를 눌러보세요.</p>
+      </div>
+
+      <!-- (2) 제미나이 추천코디 (부족한 옷 & 구매 추천) -->
+      <div class="bg-white p-3.5 rounded-2xl border border-indigo-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-indigo-950">✨ 제미나이 추천코디</h2>
+            <p class="text-[11px] text-neutral-500">내 옷장에 부족한 아이템과 사면 좋은 코디 제안</p>
+          </div>
+          <button id="gapSuggestBtn" onclick="suggestMissingItems()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white active:scale-95 transition shrink-0">추천 받기</button>
+        </div>
+        <div id="gapSuggestResult" class="text-xs text-neutral-600 bg-indigo-50/60 border border-indigo-100 rounded-xl p-3 space-y-2 leading-relaxed">
+          버튼을 누르면 현재 옷장을 분석해서 <strong>부족한 옷</strong>과 <strong>함께 사서 입기 좋은 코디</strong>를 알려드립니다.
+        </div>
+      </div>
+
+      <!-- (3) 착장 조합 -->
+      <div class="bg-white p-3.5 rounded-2xl border border-neutral-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">착장 조합</h2>
+          <div class="flex gap-1.5">
+            <select id="tpoSelect" class="px-2 py-1 text-xs border rounded-lg bg-neutral-50">
+              <option value="work">출근·단정</option>
+              <option value="event">행사·상담</option>
+              <option value="weekend">주말·산책</option>
+            </select>
+            <button onclick="recommendOutfit()" class="px-3 py-1 text-xs font-semibold rounded-lg bg-neutral-900 text-white">추천 조합</button>
+          </div>
+        </div>
+        <div id="slotList" class="space-y-2"></div>
+        <div class="flex gap-2 pt-1">
+          <input id="lookNameInput" placeholder="룩북 이름 (예: 한파 출근룩)" class="flex-1 px-3 py-2 text-xs border rounded-xl bg-neutral-50" />
+          <button onclick="saveLook()" class="px-3 py-2 text-xs font-semibold rounded-xl bg-emerald-700 text-white shrink-0">룩북 저장</button>
+        </div>
       </div>
     </section>
 
@@ -229,7 +232,6 @@
     const DB_VERSION = 1;
     const SLOT_KEYS = ['outer', 'top', 'bottom', 'shoes', 'bag'];
     const SLOT_LABELS = { outer: '아우터', top: '상의', bottom: '하의', shoes: '신발', bag: '가방·잡화' };
-    const WEEK_DAYS = ['월요일', '화요일', '수요일', '목요일', '금요일'];
 
     const COLOR_LABELS = {
       black: '블랙', charcoal: '차콜', gray: '그레이', ivory: '아이보리', white: '화이트',
@@ -253,7 +255,6 @@
     let looks = [];
     let apiKey = localStorage.getItem('GEMINI_API_KEY') || '';
     let slots = {};
-    let weeklyPlans = [];
     let fitContain = true;
     let tempPhotoData = '';
     let currentBoardUrl = '';
@@ -478,90 +479,94 @@
       renderPhotoBoard();
     }
 
-    function pickLeastUsedItem(pool, usageCount, prevId) {
-      if (!pool.length) return null;
-      const minCount = Math.min(...pool.map((i) => usageCount[i.id] || 0));
-      let candidates = pool.filter((i) => (usageCount[i.id] || 0) === minCount);
-      // 바로 전날(prevId)과 겹치지 않는 후보가 있으면 우선 선택
-      if (prevId && candidates.length > 1) {
-        const nonPrev = candidates.filter((i) => i.id !== prevId);
-        if (nonPrev.length) candidates = nonPrev;
-      } else if (prevId && pool.length > 1 && candidates[0].id === prevId) {
-        const nonPrevPool = pool.filter((i) => i.id !== prevId);
-        if (nonPrevPool.length) {
-          const nextMin = Math.min(...nonPrevPool.map((i) => usageCount[i.id] || 0));
-          candidates = nonPrevPool.filter((i) => (usageCount[i.id] || 0) === nextMin);
-        }
-      }
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    }
-
-    function generateWeeklyWorkLooks() {
-      const usageCount = {};
-      const prevIds = {};
-      weeklyPlans = [];
-
-      // 출근 무드 태그가 있는 옷 우선 사용 (없으면 전체 카테고리 풀 사용)
-      const getWorkPool = (category) => {
-        const all = items.filter((i) => i.category === category);
-        const workOnly = all.filter((i) => (i.vibe || []).some((v) => v.includes('출근') || v.includes('단정') || v.includes('미니멀') || v.includes('클래식')));
-        return workOnly.length ? workOnly : all;
-      };
-
-      WEEK_DAYS.forEach((day) => {
-        const planSlots = {};
-        SLOT_KEYS.forEach((key) => {
-          const pool = getWorkPool(key);
-          const picked = pickLeastUsedItem(pool, usageCount, prevIds[key]);
-          if (picked) {
-            planSlots[key] = picked;
-            usageCount[picked.id] = (usageCount[picked.id] || 0) + 1;
-            prevIds[key] = picked.id;
-          }
-        });
-        weeklyPlans.push({ day, slots: planSlots });
+    function buildLocalGapAdvice() {
+      const counts = { outer: 0, top: 0, bottom: 0, dress: 0, shoes: 0, bag: 0 };
+      const colors = new Set();
+      items.forEach((i) => {
+        if (counts[i.category] !== undefined) counts[i.category]++;
+        if (i.color) colors.add(i.color);
       });
-
-      const sec = document.getElementById('weeklySection');
-      sec.classList.remove('hidden');
-      renderWeeklyPlans();
-      showToast('겹침을 최소화한 5일 출근룩을 만들었습니다.');
-      sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const tips = [];
+      if (counts.top <= 2) tips.push({ item: '아이보리/화이트 기본 셔츠 또는 터틀넥', reason: '상의가 적어 어두운 아우터·하의 사이에 밝은 이너를 하나 추가하면 얼굴이 화사해지고 조합이 크게 늘어납니다.' });
+      if (counts.outer <= 1) tips.push({ item: '베이지·그레이 테일러드 자켓 또는 경량 패딩', reason: '아우터가 하나뿐이면 코디 인상이 고정됩니다. 톤이 다른 아우터를 더하면 출근·주말 분위기가 확 달라집니다.' });
+      if (counts.bottom <= 2) tips.push({ item: '네이비/블랙 스트레이트 슬랙스 또는 데님 팬츠', reason: '스커트와 팬츠 실루엣을 번갈아 입기 좋은 기본 하의를 보강하면 기존 상의 활용도가 높아집니다.' });
+      if (!colors.has('ivory') && !colors.has('white')) tips.push({ item: '아이보리/화이트 포인트 아이템 (니트·스카프)', reason: '무채색 어두운 톤 비중이 높아 밝은 뉴트럴 컬러를 하나 사두면 전체 코디가 훨씬 정돈돼 보입니다.' });
+      if (!tips.length) tips.push({ item: '버건디·네이비 등 포인트 컬러 니트/가방', reason: '기본 아이템은 잘 갖춰져 있어요. 기존 무채색 코디에 포인트 컬러 한 가지나 벨트·스카프를 더해보세요.' });
+      return tips;
     }
 
-    function renderWeeklyPlans() {
-      const grid = document.getElementById('weeklyGrid');
-      grid.innerHTML = weeklyPlans.map((p, idx) => {
-        const thumbs = SLOT_KEYS.map((k) => p.slots[k]).filter(Boolean).slice(0, 5);
-        const summary = thumbs.map((it) => it.name).join(' · ');
-        return `
-          <div class="p-3 rounded-xl border border-neutral-200 bg-neutral-50/70 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-neutral-900">${p.day}</span>
-              <button onclick="applyWeeklyPlan(${idx})" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-neutral-900 text-white">보드에 적용</button>
-            </div>
-            <div class="flex gap-1.5 overflow-x-auto">
-              ${thumbs.map((it) => `
-                <div class="w-12 h-12 rounded-lg bg-white border border-neutral-200 shrink-0 overflow-hidden flex items-center justify-center">
-                  ${it.photo
-                    ? `<img src="${it.photo}" class="w-full h-full object-contain" />`
-                    : `<span class="text-[9px] text-neutral-400 text-center px-0.5">${SLOT_LABELS[it.category]}</span>`}
-                </div>
-              `).join('')}
-            </div>
-            <p class="text-[11px] text-neutral-600 leading-snug">${summary || '등록된 옷이 부족합니다.'}</p>
-          </div>
+    async function suggestMissingItems() {
+      const box = document.getElementById('gapSuggestResult');
+      const btn = document.getElementById('gapSuggestBtn');
+      btn.disabled = true;
+      btn.textContent = '분석 중...';
+
+      if (!apiKey) {
+        const tips = buildLocalGapAdvice();
+        box.innerHTML = `
+          <p class="text-[11px] text-indigo-800 font-medium">※ 설정에서 Gemini API 키를 넣으면 더 상세한 맞춤 추천을 받을 수 있어요. 아래는 현재 옷장 개수·색상 기준 기본 분석입니다.</p>
+          <ul class="space-y-2 pt-1">
+            ${tips.map((t) => `
+              <li class="bg-white border border-indigo-100 rounded-lg p-2.5">
+                <p class="font-bold text-neutral-900">• 추천 구매: ${t.item}</p>
+                <p class="text-[11px] text-neutral-600 mt-0.5">${t.reason}</p>
+              </li>
+            `).join('')}
+          </ul>
         `;
-      }).join('');
-    }
+        btn.disabled = false;
+        btn.textContent = '다시 추천';
+        return;
+      }
 
-    function applyWeeklyPlan(idx) {
-      const plan = weeklyPlans[idx];
-      if (!plan) return;
-      slots = { ...plan.slots };
-      document.getElementById('lookNameInput').value = `${plan.day} 출근룩`;
-      renderSlots();
-      renderPhotoBoard(true);
+      const summary = items.map((i) => `- [${SLOT_LABELS[i.category] || i.category}] ${i.name} (색상:${COLOR_LABELS[i.color] || i.color}, 소재:${i.material || '-'}, 두께:${i.thickness}, 기장:${i.length}, 무드:${(i.vibe || []).join('/')})`).join('
+');
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `당신은 친절한 개인 스타일리스트입니다. 아래는 사용자의 현재 옷장 목록입니다.
+
+${summary}
+
+이 옷장에 부족한 아이템 3가지를 골라 JSON 배열만 반환하세요:
+[{"item":"추천 구매 아이템명(색상 포함)","pairWith":"기존 옷장 중 같이 입으면 좋은 옷","reason":"사서 입으면 좋은 이유(1~2문장)"}]` }]}],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
+          }
+        );
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+        const list = JSON.parse(text);
+        if (!Array.isArray(list) || !list.length) throw new Error('빈 응답');
+        box.innerHTML = list.map((rec) => `
+          <div class="bg-white border border-indigo-100 rounded-lg p-2.5 space-y-1">
+            <p class="font-bold text-indigo-950">🛍️ ${rec.item || ''}</p>
+            ${rec.pairWith ? `<p class="text-[11px] text-emerald-800">매칭: ${rec.pairWith}</p>` : ''}
+            <p class="text-[11px] text-neutral-600">${rec.reason || ''}</p>
+          </div>
+        `).join('');
+        showToast('제미나이 추천코디를 불러왔습니다.');
+      } catch (e) {
+        const tips = buildLocalGapAdvice();
+        box.innerHTML = `
+          <p class="text-[11px] text-amber-700 font-medium">API 호출에 실패해 기본 분석으로 대체했습니다.</p>
+          <ul class="space-y-2 pt-1">
+            ${tips.map((t) => `
+              <li class="bg-white border border-indigo-100 rounded-lg p-2.5">
+                <p class="font-bold text-neutral-900">• 추천 구매: ${t.item}</p>
+                <p class="text-[11px] text-neutral-600 mt-0.5">${t.reason}</p>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '다시 추천';
+      }
     }
 
     function renderSlots() {
